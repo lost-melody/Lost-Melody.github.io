@@ -46,6 +46,37 @@ const SCALE_ANIMATION_NAME = "scaleAnimation";
 /** 縮放動畫樣式: 按下縮小, 釋放復原 */
 const SCALE_ANIMATION_EXPR = `{ animationType: 'scale', isAutoReverse: true, scale: 0.95, pressDuration: 50, releaseDuration: 100 }`;
 
+/** 候選欄的 Cell 樣式: 名稱 → jsonnet 表達式 (候選列表用 type, 其餘用快捷指令動作) */
+const CANDIDATES_CELLS: [string, string][] = [
+    ["horizontalCandidates", `{ type: 'horizontalCandidates', size: { width: { percentage: 0.9 } } }`],
+    [
+        "clearPreeditButton",
+        `{ action: { shortcut: '#重输' }, backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'clearPreeditButtonForegroundStyle', animation: ['scaleAnimation'] }`,
+    ],
+    [
+        "expandButton",
+        `{ action: { shortcut: '#candidatesBarStateToggle' }, backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'expandButtonForegroundStyle', size: { width: { percentage: 0.1 } }, animation: ['scaleAnimation'] }`,
+    ],
+    ["verticalCandidates", `{ type: 'verticalCandidates' }`],
+    ["verticalCandidatesHStackStyle", `{ size: { height: { percentage: 0.8 } } }`],
+    [
+        "verticalPageUpButton",
+        `{ action: { shortcut: '#verticalCandidatesPageUp' }, backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'verticalPageUpButtonForegroundStyle', animation: ['scaleAnimation'] }`,
+    ],
+    [
+        "verticalPageDownButton",
+        `{ action: { shortcut: '#verticalCandidatesPageDown' }, backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'verticalPageDownButtonForegroundStyle', animation: ['scaleAnimation'] }`,
+    ],
+    [
+        "collapseCandidatesButton",
+        `{ action: { shortcut: '#candidatesBarStateToggle' }, backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'collapseCandidatesButtonForegroundStyle', animation: ['scaleAnimation'] }`,
+    ],
+    [
+        "candidateBackspaceButton",
+        `{ action: 'backspace', backgroundStyle: 'systemButtonBackgroundStyle', foregroundStyle: 'candidateBackspaceButtonForegroundStyle', animation: ['scaleAnimation'] }`,
+    ],
+];
+
 /** 元書動作: 字串形式或物件形式 */
 type SkinAction = string | { [key: string]: unknown };
 
@@ -366,6 +397,12 @@ interface KeyData {
 interface KeyboardData {
     height: number;
     back: string;
+    /** 系統按鍵背景色 (候選欄 action 按鈕的默認 bg) */
+    buttonBack: string;
+    buttonBackPressed: string;
+    /** 系統按鍵前景色 (候選欄 action 按鈕的默認 fg) */
+    buttonFront: string;
+    buttonFrontPressed: string;
     rows: { keys: KeyData[] }[];
 }
 
@@ -494,6 +531,10 @@ function buildKeyboard(
     return {
         height,
         back: colorToHex(schema.back_color) ?? "",
+        buttonBack: colorToHex(schema.button_back_color) ?? "",
+        buttonBackPressed: colorToHex(schema.button_pressed_back_color) ?? "",
+        buttonFront: colorToHex(schema.button_front_color) ?? "",
+        buttonFrontPressed: colorToHex(schema.button_pressed_front_color) ?? "",
         rows,
     };
 }
@@ -629,9 +670,35 @@ local keyboard(data) = {
   preeditStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
   toolbarHeight: 40,
   toolbarStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
+  horizontalCandidatesStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
+  horizontalCandidatesLayout: [
+    { HStack: { subviews: [
+      { Cell: 'horizontalCandidates' },
+      { Cell: 'expandButton' },
+    ] } },
+  ],
+  verticalCandidatesStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
+  verticalCandidatesLayout: [
+    { HStack: { style: 'verticalCandidatesHStackStyle', subviews: [
+      { Cell: 'verticalCandidates' },
+    ] } },
+    { HStack: { subviews: [
+      { Cell: 'verticalPageUpButton' },
+      { Cell: 'verticalPageDownButton' },
+      { Cell: 'collapseCandidatesButton' },
+      { Cell: 'candidateBackspaceButton' },
+    ] } },
+  ],
   keyboardHeight: data.height,
   keyboardStyle: { backgroundStyle: 'keyboardBackgroundStyle' },
   keyboardBackgroundStyle: geo(data.back, data.back),
+  systemButtonBackgroundStyle: geo(data.buttonBack, data.buttonBackPressed),
+  clearPreeditButtonForegroundStyle: sym('xmark.circle', 16, data.buttonFront, data.buttonFrontPressed),
+  expandButtonForegroundStyle: sym('chevron.forward', 16, data.buttonFront, data.buttonFrontPressed),
+  verticalPageUpButtonForegroundStyle: sym('chevron.up', 16, data.buttonFront, data.buttonFrontPressed),
+  verticalPageDownButtonForegroundStyle: sym('chevron.down', 16, data.buttonFront, data.buttonFrontPressed),
+  collapseCandidatesButtonForegroundStyle: sym('return', 16, data.buttonFront, data.buttonFrontPressed),
+  candidateBackspaceButtonForegroundStyle: sym('delete.left', 16, data.buttonFront, data.buttonFrontPressed),
   keyboardLayout: layout(data),
 } + styles + buttons(data);
 
@@ -684,6 +751,11 @@ export function buildSkinFiles(options: SkinExportOptions): SkinFiles {
     const warnings = new Set<string>();
     const styles = new StyleTable();
     const keyStyleMap = new Map(options.keyStyles.map((style) => [style.name, style]));
+
+    // 候選欄 Cell 樣式 (供 horizontalCandidatesLayout / verticalCandidatesLayout 引用)
+    for (const [name, expr] of CANDIDATES_CELLS) {
+        styles.addFixed(name, expr);
+    }
 
     const lightPortrait = buildKeyboard(
         options.lightLayout,
