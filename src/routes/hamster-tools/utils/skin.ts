@@ -625,8 +625,10 @@ local buttons(data) = {
 };
 
 local keyboard(data) = {
-  preeditHeight: 0,
-  toolbarHeight: 0,
+  preeditHeight: 25,
+  preeditStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
+  toolbarHeight: 40,
+  toolbarStyle: { insets: { top: 5, left: 10, bottom: 5, right: 10 } },
   keyboardHeight: data.height,
   keyboardStyle: { backgroundStyle: 'keyboardBackgroundStyle' },
   keyboardBackgroundStyle: geo(data.back, data.back),
