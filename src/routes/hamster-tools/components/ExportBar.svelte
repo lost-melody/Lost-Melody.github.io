@@ -5,9 +5,11 @@
     import type { ColorSchema, KeyStyle } from "../model/colorSchema.svelte.ts";
     import type { Keyboard } from "../model/keyboardLayout.svelte.ts";
 
+    import SkinExportDialog from "./SkinExportDialog.svelte";
     import { exportFile } from "../utils/common";
     import { exportSchemas, importSchemas } from "../utils/colorschemas";
     import { exportKeyboards, exportKeyStyles, importKeyboards } from "../utils/keyboardlayouts";
+    import { exportSkin } from "../utils/skin";
     import { getDateTimeString } from "../utils/format";
     import { toastError } from "$lib/utils/error";
 
@@ -15,8 +17,19 @@
         colorSchemas: ColorSchema[];
         keyboardLayouts: Keyboard[];
         keyStyles: KeyStyle[];
+        indexSchema: number;
+        indexLayout: number;
     }
-    let { colorSchemas = $bindable(), keyboardLayouts = $bindable(), keyStyles = $bindable() }: Props = $props();
+    let {
+        colorSchemas = $bindable(),
+        keyboardLayouts = $bindable(),
+        keyStyles = $bindable(),
+        indexSchema,
+        indexLayout,
+    }: Props = $props();
+
+    /** 導出爲皮膚對話框開關 */
+    let skinDialogOpen = $state(false);
 
     const timeoutDelay = 2000;
     // copy code
@@ -62,6 +75,32 @@
     const exportKeyboardKeyStyles = () => {
         const data = YAML.stringify(exportKeyStyles(keyStyles));
         exportFile(data, `custom_key_styles-${getDateTimeString()}.yaml`);
+    };
+    /** 導出爲元書皮膚 (jsonnet + zip) */
+    const exportSkinConfigs = (selection: {
+        name: string;
+        author: string;
+        lightLayout: number;
+        lightSchema: number;
+        darkLayout: number;
+        darkSchema: number;
+    }) => {
+        try {
+            const warnings = exportSkin({
+                name: selection.name,
+                author: selection.author,
+                lightLayout: keyboardLayouts[selection.lightLayout],
+                lightSchema: colorSchemas[selection.lightSchema],
+                darkLayout: keyboardLayouts[selection.darkLayout],
+                darkSchema: colorSchemas[selection.darkSchema],
+                keyStyles,
+            });
+            for (const warning of warnings) {
+                toastError(warning);
+            }
+        } catch (err) {
+            toastError(`failed to export skin: ${(err as Error).message}`);
+        }
     };
     // import code
     var importFileInput: HTMLInputElement;
@@ -137,6 +176,19 @@
             導出樣式
         </IconButton>
     </div>
+    <!-- export as skin -->
+    <div class="flex gap-1">
+        <IconButton
+            title="導出爲元書皮膚 (jsonnet + zip)"
+            icon="mdi:tshirt-crew"
+            onclick={() => {
+                skinDialogOpen = true;
+            }}
+            class={classNames}
+        >
+            導出爲皮膚 (alpha)
+        </IconButton>
+    </div>
     <!-- copy -->
     <div class="flex gap-1">
         <IconButton
@@ -168,3 +220,12 @@
         </IconButton>
     </div>
 </div>
+
+<SkinExportDialog
+    bind:open={skinDialogOpen}
+    {colorSchemas}
+    {keyboardLayouts}
+    {indexSchema}
+    {indexLayout}
+    onconfirm={exportSkinConfigs}
+/>

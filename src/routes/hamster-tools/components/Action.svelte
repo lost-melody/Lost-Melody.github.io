@@ -1,5 +1,12 @@
 <script lang="ts">
-    import { Action, ActionNames, ActionType, KeyboardNames, KeyboardType, ShortCmd } from "../model/keyboardLayout.svelte.ts";
+    import {
+        Action,
+        ActionNames,
+        ActionType,
+        KeyboardNames,
+        KeyboardType,
+        ShortCmd,
+    } from "../model/keyboardLayout.svelte.ts";
     import Icon from "@iconify/svelte";
 
     interface Props {

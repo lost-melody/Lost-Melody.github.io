@@ -167,7 +167,7 @@
         <SmoothDiv height outerClass="px-1 w-full max-w-md mx-auto" class="max-h-[25vh] w-full overflow-y-auto">
             {#if actionTab === actExport}
                 <div in:fade class="preset-tonal w-full rounded-md p-2">
-                    <ExportBar bind:colorSchemas bind:keyboardLayouts bind:keyStyles />
+                    <ExportBar bind:colorSchemas bind:keyboardLayouts bind:keyStyles {indexSchema} {indexLayout} />
                 </div>
             {:else if actionTab === actTemp}
                 <div in:fade class="preset-tonal w-full rounded-md p-2">

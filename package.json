@@ -38,6 +38,7 @@
     },
     "type": "module",
     "dependencies": {
-        "@humanspeak/svelte-markdown": "^1.8.6"
+        "@humanspeak/svelte-markdown": "^1.8.6",
+        "fflate": "^0.8.3"
     }
 }

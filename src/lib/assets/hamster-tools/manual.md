@@ -18,6 +18,9 @@
     - 從 _yaml_ 文件的 `keyboards` 節點導入鍵盤佈局
     - 從 _yaml_ 文件的 `keyStyle` 節點導入按鍵樣式
   - 導出配置: 將配色, 佈局和樣式一同導出爲文件, 隨後可在倉APP中手動引用或導入
+  - 導出爲皮膚: 將當前選定的佈局, 配色及已應用的按鍵樣式導出爲元書皮膚 (jsonnet 源碼與 config.yaml, 打包爲 zip)
+    - 導出前可分別爲亮色與暗色選擇佈局與配色, 並設定皮膚名稱與作者
+    - 皮膚包內只含 jsonnet 源碼與 config.yaml; 導入元書後運行 `main.jsonnet` 生成 light/ 與 dark/ 佈局
 - 應用到倉APP
   - 通過内置導入功能導入
     - 將從此頁面導出的完整配置文件移動到 `iPhone/Hamster/` 下
